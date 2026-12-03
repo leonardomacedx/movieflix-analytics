@@ -16,6 +16,7 @@ API REST para cadastro e avaliação de filmes, construída com Java 21, Quarkus
 - SmallRye OpenAPI + Swagger UI
 - JUnit 5, REST Assured e Testcontainers
 - Docker multi-stage e Docker Compose
+- Nginx como proxy reverso
 - GitHub Actions para CI/CD
 
 ## Como rodar
@@ -26,17 +27,35 @@ Pré-requisito: Docker com Docker Compose.
 docker compose up --build -d
 ```
 
-A aplicação ficará disponível em:
+A aplicação ficará disponível através do Nginx em:
 
-- API: <http://localhost:8080/api/movies>
-- Swagger UI: <http://localhost:8080/q/swagger-ui>
-- OpenAPI: <http://localhost:8080/q/openapi>
-- Health check: <http://localhost:8080/q/health>
+- API: <http://localhost/api/movies>
+- Swagger UI: <http://localhost/q/swagger-ui>
+- OpenAPI: <http://localhost/q/openapi>
+- Health check: <http://localhost/q/health>
+
+O Nginx é o único serviço publicado para acesso HTTP, e apenas em `127.0.0.1`. O PostgreSQL também fica restrito a `127.0.0.1`, para o desenvolvimento local. A aplicação não é publicada no host, então nenhum serviço fica acessível pela rede local ou pela internet.
+
+```text
+Navegador local
+      │
+      ▼
+localhost:80
+      │
+      ▼
+Nginx (movieflix-nginx)
+      │
+      ▼
+app:8080 (movieflix-app)
+      │
+      ▼
+db:5432 (movieflix-db)
+```
 
 Para acompanhar os logs:
 
 ```bash
-docker compose logs -f app
+docker compose logs -f nginx app
 ```
 
 Para parar os containers:
@@ -64,8 +83,33 @@ cp .env.example .env
 | `DB_NAME` | `movieflix` | Nome do banco |
 | `DB_USER` | `movieflix` | Usuário do banco |
 | `DB_PASSWORD` | `movieflix` | Senha do banco |
-| `DB_PORT` | `5432` | Porta do PostgreSQL exposta na máquina |
-| `APP_PORT` | `8080` | Porta da aplicação exposta na máquina |
+| `DB_PORT` | `5432` | Porta do PostgreSQL exposta apenas em `127.0.0.1` |
+| `NGINX_PORT` | `80` | Porta do Nginx exposta em `127.0.0.1` |
+
+## Proxy reverso (Nginx)
+
+O arquivo [`nginx/default.conf`](nginx/default.conf) configura o proxy para `http://app:8080` e encaminha os headers `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host` e `X-Forwarded-Port`.
+
+Para validar a configuração do Nginx:
+
+```bash
+docker compose exec nginx nginx -t
+```
+
+Se a porta `80` já estiver em uso na máquina, altere no `.env`:
+
+```dotenv
+NGINX_PORT=8088
+```
+
+O acesso passa a ser `http://localhost:8088`.
+
+Também é possível usar `http://movieflix.localhost`, pois navegadores modernos resolvem o sufixo `.localhost` para `127.0.0.1`. Nesse caso, acesse:
+
+- <http://movieflix.localhost/api/movies>
+- <http://movieflix.localhost/q/swagger-ui>
+
+Esse cenário é apenas local: não há DuckDNS, HTTPS público ou liberação de portas no roteador.
 
 ## API
 
@@ -80,7 +124,7 @@ cp .env.example .env
 ### Cadastrar
 
 ```bash
-curl -i -X POST http://localhost:8080/api/movies \
+curl -i -X POST http://localhost/api/movies \
   -H 'Content-Type: application/json' \
   -d '{
     "title": "Interestelar",
@@ -107,19 +151,19 @@ Resposta `201 Created`:
 ### Listar
 
 ```bash
-curl http://localhost:8080/api/movies
+curl http://localhost/api/movies
 ```
 
 ### Buscar por ID
 
 ```bash
-curl http://localhost:8080/api/movies/1
+curl http://localhost/api/movies/1
 ```
 
 ### Atualizar
 
 ```bash
-curl -X PUT http://localhost:8080/api/movies/1 \
+curl -X PUT http://localhost/api/movies/1 \
   -H 'Content-Type: application/json' \
   -d '{
     "title": "Interestelar",
@@ -133,7 +177,7 @@ curl -X PUT http://localhost:8080/api/movies/1 \
 ### Excluir
 
 ```bash
-curl -i -X DELETE http://localhost:8080/api/movies/1
+curl -i -X DELETE http://localhost/api/movies/1
 ```
 
 ### Validação
@@ -155,7 +199,9 @@ docker compose up -d db
 ./mvnw quarkus:dev
 ```
 
-A aplicação usará, por padrão, `localhost:5432` e as credenciais definidas em `application.properties`.
+A aplicação usará, por padrão, `localhost:5432` e as credenciais definidas em `application.properties`. Nesse modo, o Quarkus sobe diretamente em <http://localhost:8080>, sem passar pelo Nginx.
+
+O PostgreSQL continua exposto apenas em `127.0.0.1`, então o banco não fica acessível pela rede.
 
 Para empacotar localmente:
 

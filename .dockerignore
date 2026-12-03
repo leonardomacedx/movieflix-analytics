@@ -7,3 +7,5 @@ target/
 .env
 *.log
 README.md
+nginx/
+.github/
