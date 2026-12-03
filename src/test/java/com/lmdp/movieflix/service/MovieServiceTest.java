@@ -87,6 +87,7 @@ class MovieServiceTest {
                 .map(MovieResponse::title)
                 .toList();
 
+
         assertEquals(List.of("a origem", "Matrix", "Zumbi"), titles);
     }
 
