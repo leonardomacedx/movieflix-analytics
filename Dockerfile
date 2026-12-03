@@ -12,6 +12,7 @@ COPY pom.xml ./
 RUN mvn -B -q dependency:go-offline
 
 COPY src/ src/
+# Os testes são executados antes deste build na pipeline do GitHub Actions.
 RUN mvn -B clean package -DskipTests
 
 # ---------------------------------------------------------------------------

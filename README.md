@@ -1,5 +1,7 @@
 # MovieFlix Analytics
 
+[![CI/CD](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/ci.yml)
+
 API REST para cadastro e avaliação de filmes, construída com Java 21, Quarkus 3.40, Maven, PostgreSQL e Flyway.
 
 ## Tecnologias
@@ -12,7 +14,9 @@ API REST para cadastro e avaliação de filmes, construída com Java 21, Quarkus
 - Flyway para migrations
 - Bean Validation
 - SmallRye OpenAPI + Swagger UI
+- JUnit 5, REST Assured e Testcontainers
 - Docker multi-stage e Docker Compose
+- GitHub Actions para CI/CD
 
 ## Como rodar
 
@@ -159,6 +163,49 @@ Para empacotar localmente:
 ./mvnw clean package
 java -jar target/quarkus-app/quarkus-run.jar
 ```
+
+## Testes
+
+Os testes usam Quarkus Dev Services com Testcontainers, que sobe automaticamente um PostgreSQL 17 temporário. É necessário ter o Docker em execução.
+
+Para executar toda a suíte:
+
+```bash
+./mvnw test
+```
+
+Para executar apenas uma classe de testes:
+
+```bash
+./mvnw -Dtest=MovieResourceTest test
+```
+
+A suíte cobre:
+
+- criação, listagem, busca, atualização e exclusão via API REST;
+- validação de campos e respostas `400` e `404`;
+- ordenação por título e normalização dos campos de texto;
+- regras da camada de serviço;
+- validações do DTO de entrada e mapeamento do DTO de saída.
+
+## CI/CD
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa:
+
+1. os testes com `./mvnw -B verify` em pushes e pull requests;
+2. o build da imagem Docker somente depois que os testes passarem;
+3. o push para o Docker Hub em pushes na `main` e em tags `v*`.
+
+Para publicar a imagem, configure os seguintes secrets no repositório do GitHub:
+
+| Secret | Descrição |
+|---|---|
+| `DOCKERHUB_USERNAME` | Usuário do Docker Hub |
+| `DOCKERHUB_TOKEN` | Access token do Docker Hub com permissão de leitura e escrita |
+
+A imagem é publicada como `<DOCKERHUB_USERNAME>/movieflix-analytics`, com as tags `latest`, da branch, do commit (`sha-*`) e da versão quando uma tag `v*` for criada. Crie o repositório `movieflix-analytics` no Docker Hub ou ajuste `IMAGE_NAME` no workflow.
+
+Em pull requests e branches que não sejam a `main`, a imagem é apenas construída, sem push.
 
 ## Banco de dados
 
