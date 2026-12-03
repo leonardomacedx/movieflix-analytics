@@ -42,7 +42,7 @@ class MovieServiceTest {
                 2014,
                 9));
 
-        assertNull(created.id());
+        assertNotNull(created.id());
         assertEquals("Interestelar", created.title());
         assertNull(created.synopsis());
         assertEquals("Ficção científica", created.genre());
