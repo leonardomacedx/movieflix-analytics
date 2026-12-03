@@ -1,6 +1,6 @@
 # MovieFlix Analytics
 
-[![CI/CD](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/ci.yml)
+[![Testes do PR](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/pr-tests.yml/badge.svg)](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/pr-tests.yml)
 
 API REST para cadastro e avaliação de filmes, construída com Java 21, Quarkus 3.40, Maven, PostgreSQL e Flyway.
 
@@ -190,22 +190,37 @@ A suíte cobre:
 
 ## CI/CD
 
-O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa:
+O fluxo é dividido em dois workflows:
 
-1. os testes com `./mvnw -B verify` em pushes e pull requests;
-2. o build da imagem Docker somente depois que os testes passarem;
-3. o push para o Docker Hub em pushes na `main` e em tags `v*`.
+1. [`.github/workflows/pr-tests.yml`](.github/workflows/pr-tests.yml) executa `./mvnw -B verify` quando um PR é aberto, atualizado ou reaberto. Se os testes falharem, o check fica vermelho e o merge é bloqueado; se passarem, o merge é liberado.
+2. [`.github/workflows/publish-image.yml`](.github/workflows/publish-image.yml) é executado somente em pushes na `main`, ou seja, após o merge de um PR. Ele constrói a imagem e publica a tag `latest` no Docker Hub.
 
-Para publicar a imagem, configure os seguintes secrets no repositório do GitHub:
+Pushes diretos na `main` devem ser bloqueados pela ruleset do repositório. Assim, a imagem só é publicada depois que o PR passou pelos testes e foi mergeado.
+
+### Secrets
+
+Para publicar a imagem, crie o repositório `movieflix-analytics` no Docker Hub e configure os seguintes secrets no GitHub:
 
 | Secret | Descrição |
 |---|---|
 | `DOCKERHUB_USERNAME` | Usuário do Docker Hub |
 | `DOCKERHUB_TOKEN` | Access token do Docker Hub com permissão de leitura e escrita |
 
-A imagem é publicada como `<DOCKERHUB_USERNAME>/movieflix-analytics`, com as tags `latest`, da branch, do commit (`sha-*`) e da versão quando uma tag `v*` for criada. Crie o repositório `movieflix-analytics` no Docker Hub ou ajuste `IMAGE_NAME` no workflow.
+A imagem é publicada como `<DOCKERHUB_USERNAME>/movieflix-analytics:latest`. Apenas a tag `latest` é mantida; cada merge na `main` sobrescreve a imagem anterior.
 
-Em pull requests e branches que não sejam a `main`, a imagem é apenas construída, sem push.
+### Proteção da branch `main`
+
+Configure uma ruleset ou branch protection rule com:
+
+- exigência de pull request antes do merge;
+- status check obrigatório `testes`;
+- opção **Require branches to be up to date before merging**;
+- bloqueio de force push e de exclusão da branch;
+- nenhuma exceção de bypass.
+
+Para um projeto individual, mantenha **Required approvals** em `0`, pois o autor do PR não consegue aprovar o próprio PR. O bloqueio do merge é feito pelo check de testes.
+
+PRs vindos de forks executam os testes sem acesso aos secrets. Como a publicação só acontece após o merge na `main`, as credenciais do Docker Hub não são expostas durante a validação do PR.
 
 ## Banco de dados
 
