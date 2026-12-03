@@ -1,87 +1,225 @@
-# movieflix-analytics
+# MovieFlix Analytics
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+[![CI/CD](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/leonardomacedx/movieflix-analytics/actions/workflows/ci.yml)
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+API REST para cadastro e avaliação de filmes, construída com Java 21, Quarkus 3.40, Maven, PostgreSQL e Flyway.
 
-## Running the application in dev mode
+## Tecnologias
 
-You can run your application in dev mode that enables live coding using:
+- Java 21
+- Quarkus 3.40
+- Maven Wrapper
+- Hibernate ORM com Panache
+- PostgreSQL 17
+- Flyway para migrations
+- Bean Validation
+- SmallRye OpenAPI + Swagger UI
+- JUnit 5, REST Assured e Testcontainers
+- Docker multi-stage e Docker Compose
+- GitHub Actions para CI/CD
 
-```shell script
+## Como rodar
+
+Pré-requisito: Docker com Docker Compose.
+
+```bash
+docker compose up --build -d
+```
+
+A aplicação ficará disponível em:
+
+- API: <http://localhost:8080/api/movies>
+- Swagger UI: <http://localhost:8080/q/swagger-ui>
+- OpenAPI: <http://localhost:8080/q/openapi>
+- Health check: <http://localhost:8080/q/health>
+
+Para acompanhar os logs:
+
+```bash
+docker compose logs -f app
+```
+
+Para parar os containers:
+
+```bash
+docker compose down
+```
+
+Para parar e apagar também os dados do PostgreSQL:
+
+```bash
+docker compose down -v
+```
+
+## Configuração
+
+O `docker-compose.yml` possui valores padrão e funciona sem nenhum arquivo adicional. Para personalizar portas, banco ou credenciais, crie um `.env` a partir do exemplo:
+
+```bash
+cp .env.example .env
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `DB_NAME` | `movieflix` | Nome do banco |
+| `DB_USER` | `movieflix` | Usuário do banco |
+| `DB_PASSWORD` | `movieflix` | Senha do banco |
+| `DB_PORT` | `5432` | Porta do PostgreSQL exposta na máquina |
+| `APP_PORT` | `8080` | Porta da aplicação exposta na máquina |
+
+## API
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/movies` | Lista os filmes ordenados por título |
+| `GET` | `/api/movies/{id}` | Busca um filme pelo ID |
+| `POST` | `/api/movies` | Cadastra um filme |
+| `PUT` | `/api/movies/{id}` | Atualiza um filme |
+| `DELETE` | `/api/movies/{id}` | Exclui um filme |
+
+### Cadastrar
+
+```bash
+curl -i -X POST http://localhost:8080/api/movies \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "title": "Interestelar",
+    "synopsis": "Uma equipe viaja por um buraco de minhoca em busca de um novo lar.",
+    "genre": "Ficção científica",
+    "releaseYear": 2014,
+    "rating": 9
+  }'
+```
+
+Resposta `201 Created`:
+
+```json
+{
+  "id": 1,
+  "title": "Interestelar",
+  "synopsis": "Uma equipe viaja por um buraco de minhoca em busca de um novo lar.",
+  "genre": "Ficção científica",
+  "releaseYear": 2014,
+  "rating": 9
+}
+```
+
+### Listar
+
+```bash
+curl http://localhost:8080/api/movies
+```
+
+### Buscar por ID
+
+```bash
+curl http://localhost:8080/api/movies/1
+```
+
+### Atualizar
+
+```bash
+curl -X PUT http://localhost:8080/api/movies/1 \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "title": "Interestelar",
+    "synopsis": "Uma equipe viaja por um buraco de minhoca em busca de um novo lar.",
+    "genre": "Ficção científica",
+    "releaseYear": 2014,
+    "rating": 10
+  }'
+```
+
+### Excluir
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/movies/1
+```
+
+### Validação
+
+- `title` é obrigatório e aceita no máximo 255 caracteres;
+- `rating` é obrigatório e deve estar entre 0 e 10;
+- `releaseYear`, quando informado, deve estar entre 1888 e 2100;
+- `synopsis` aceita no máximo 2000 caracteres;
+- `genre` aceita no máximo 80 caracteres.
+
+Erros de validação retornam `400` com a lista de campos inválidos. Filmes inexistentes retornam `404`.
+
+## Desenvolvimento local
+
+Para rodar a aplicação fora do container, suba apenas o PostgreSQL:
+
+```bash
+docker compose up -d db
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+A aplicação usará, por padrão, `localhost:5432` e as credenciais definidas em `application.properties`.
 
-## Packaging and running the application
+Para empacotar localmente:
 
-The application can be packaged using:
-
-```shell script
-./mvnw package
+```bash
+./mvnw clean package
+java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+## Testes
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+Os testes usam Quarkus Dev Services com Testcontainers, que sobe automaticamente um PostgreSQL 17 temporário. É necessário ter o Docker em execução.
 
-If you want to build an _über-jar_, execute the following command:
+Para executar toda a suíte:
 
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```bash
+./mvnw test
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+Para executar apenas uma classe de testes:
 
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
+```bash
+./mvnw -Dtest=MovieResourceTest test
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+A suíte cobre:
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
+- criação, listagem, busca, atualização e exclusão via API REST;
+- validação de campos e respostas `400` e `404`;
+- ordenação por título e normalização dos campos de texto;
+- regras da camada de serviço;
+- validações do DTO de entrada e mapeamento do DTO de saída.
+
+## CI/CD
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa:
+
+1. os testes com `./mvnw -B verify` em pushes e pull requests;
+2. o build da imagem Docker somente depois que os testes passarem;
+3. o push para o Docker Hub em pushes na `main` e em tags `v*`.
+
+Para publicar a imagem, configure os seguintes secrets no repositório do GitHub:
+
+| Secret | Descrição |
+|---|---|
+| `DOCKERHUB_USERNAME` | Usuário do Docker Hub |
+| `DOCKERHUB_TOKEN` | Access token do Docker Hub com permissão de leitura e escrita |
+
+A imagem é publicada como `<DOCKERHUB_USERNAME>/movieflix-analytics`, com as tags `latest`, da branch, do commit (`sha-*`) e da versão quando uma tag `v*` for criada. Crie o repositório `movieflix-analytics` no Docker Hub ou ajuste `IMAGE_NAME` no workflow.
+
+Em pull requests e branches que não sejam a `main`, a imagem é apenas construída, sem push.
+
+## Banco de dados
+
+As migrations ficam em `src/main/resources/db/migration`. A migration inicial cria a tabela `movies`, incluindo a constraint que garante notas entre 0 e 10.
+
+O schema é criado pelo Flyway na inicialização; o Hibernate apenas valida o mapeamento das entidades.
+
+## Estrutura
+
+```text
+src/main/java/com/lmdp/movieflix/
+├── domain/          Entidade Movie
+├── repository/      MovieRepository com Panache
+├── service/         Regras de negócio e transações
+├── resource/        Endpoints REST e DTOs
+└── exception/       Tratamento padronizado de erros
 ```
-
-You can then execute your native executable with: `./target/movieflix-analytics-1.0-SNAPSHOT-runner`
-
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-## Related Guides
-
-- SmallRye OpenAPI ([guide](https://quarkus.io/guides/openapi-swaggerui)): Generate OpenAPI schemas and serve Swagger UI
-  for REST API documentation
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus
-  REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplified JPA/Hibernate data
-  access layer with active record and repository patterns
-- SmallRye Health ([guide](https://quarkus.io/guides/smallrye-health)): Monitor service health
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
-
-## Provided Code
-
-### Hibernate ORM
-
-Create your first JPA entity
-
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
-
-### SmallRye Health
-
-Monitor your application's health using SmallRye Health
-
-[Related guide section...](https://quarkus.io/guides/smallrye-health)
