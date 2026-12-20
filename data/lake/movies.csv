@@ -1,0 +1,37 @@
+movie_id,imdb_id,title,release_year,genre,director,runtime_minutes,country,imdb_rating
+1,tt0111161,The Shawshank Redemption,1994,Drama,Frank Darabont,142,United States,9.3
+2,tt0068646,The Godfather,1972,"Crime, Drama",Francis Ford Coppola,175,United States,9.2
+3,tt0468569,The Dark Knight,2008,"Crime, Thriller",Christopher Nolan,152,"United States, United Kingdom",9.1
+4,tt0816692,Interstellar,2014,"Adventure, Sci-Fi",Christopher Nolan,169,"United States, United Kingdom, Canada",8.7
+5,tt1375666,Inception,2010,"Adventure, Sci-Fi, Thriller",Christopher Nolan,148,"United Kingdom, United States",8.8
+6,tt0133093,The Matrix,1999,"Action, Sci-Fi","Lana Wachowski, Lilly Wachowski",136,United States,8.7
+7,tt6751668,Parasite,2019,"Drama, Thriller",Bong Joon Ho,132,South Korea,8.5
+8,tt0245429,Spirited Away,2003,"Animation, Adventure, Family",Hayao Miyazaki,124,"Japan, United States",8.6
+9,tt0317248,City of God,2004,"Crime, Drama","Kátia Lund, Fernando Meirelles",130,Brazil,8.6
+10,tt0109830,Forrest Gump,1994,"Drama, Romance",Robert Zemeckis,142,United States,8.8
+11,tt0110912,Pulp Fiction,1994,"Crime, Drama",Quentin Tarantino,154,United States,8.8
+12,tt0137523,Fight Club,1999,"Crime, Drama, Thriller",David Fincher,139,"United States, Germany",8.8
+13,tt0120737,The Lord of the Rings: The Fellowship of the Ring,2001,"Adventure, Drama, Fantasy",Peter Jackson,178,"New Zealand, United States",8.9
+14,tt0167260,The Lord of the Rings: The Return of the King,2003,"Adventure, Drama, Fantasy",Peter Jackson,201,"New Zealand, United States",9.0
+15,tt4154796,Avengers: Endgame,2019,"Action, Adventure, Sci-Fi","Anthony Russo, Joe Russo",181,United States,8.4
+16,tt1160419,Dune,2021,"Action, Adventure, Drama",Denis Villeneuve,155,"Canada, United States",8.0
+17,tt15239678,Dune: Part Two,2024,"Action, Adventure, Drama",Denis Villeneuve,166,"United States, Canada, United Arab Emirates, Hungary, Italy, New Zealand, Jordan",8.4
+18,tt15398776,Oppenheimer,2023,"Biography, Drama, History",Christopher Nolan,180,"United States, United Kingdom",8.2
+19,tt4633694,Spider-Man: Into the Spider-Verse,2018,"Animation, Action, Adventure","Bob Persichetti, Peter Ramsey, Rodney Rothman",117,United States,8.4
+20,tt2380307,Coco,2017,"Animation, Adventure, Drama","Adrian Molina, Lee Unkrich",105,"United States, Mexico, Japan",8.4
+21,tt0910970,WALL·E,2008,"Animation, Adventure, Family",Andrew Stanton,98,"United States, Japan",8.4
+22,tt0114709,Toy Story,1995,"Animation, Adventure, Comedy",John Lasseter,81,United States,8.3
+23,tt2096673,Inside Out,2015,"Animation, Adventure, Comedy","Ronnie Del Carmen, Pete Docter",95,"United States, Japan",8.1
+24,tt0172495,Gladiator,2000,"Action, Adventure, Drama",Ridley Scott,155,"United Kingdom, Malta, Morocco, United States",8.5
+25,tt1392190,Mad Max: Fury Road,2015,"Action, Adventure, Sci-Fi",George Miller,120,"Australia, United States",8.1
+26,tt0114369,Seven,1995,"Crime, Drama, Mystery",David Fincher,127,United States,8.6
+27,tt0102926,The Silence of the Lambs,1991,"Crime, Drama, Horror",Jonathan Demme,118,United States,8.6
+28,tt1130884,Shutter Island,2010,"Mystery, Thriller",Martin Scorsese,138,"Canada, United States",8.2
+29,tt8946378,Knives Out,2019,"Comedy, Crime, Drama",Rian Johnson,130,United States,7.9
+30,tt2278388,The Grand Budapest Hotel,2014,"Comedy, Drama",Wes Anderson,99,"United States, Germany",8.1
+31,tt0829482,Superbad,2007,Comedy,Greg Mottola,113,United States,7.6
+32,tt1119646,The Hangover,2009,Comedy,Todd Phillips,100,"United States, Germany",7.7
+33,tt0861739,Elite Squad,2007,"Action, Crime, Drama",José Padilha,115,"Brazil, Argentina",8.0
+34,tt0140888,Central Station,1998,Drama,Walter Salles,110,"Brazil, France, United States",8.0
+35,tt1856101,Blade Runner 2049,2017,"Action, Drama, Mystery",Denis Villeneuve,164,"United States, Canada, Spain",8.0
+36,tt6710474,Everything Everywhere All at Once,2022,"Action, Adventure, Comedy","Daniel Kwan, Daniel Scheinert",139,United States,7.7
