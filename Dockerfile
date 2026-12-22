@@ -7,13 +7,19 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /build
 
-# Copia primeiro apenas os arquivos de build para aproveitar o cache de camadas.
+# Copia o POM e o código-fonte; o cache do repositório Maven (/root/.m2)
+# é persistido entre builds via BuildKit cache mount (compatível com GHA cache).
 COPY pom.xml ./
-RUN mvn -B -q dependency:go-offline
-
 COPY src/ src/
+
 # Os testes são executados antes deste build na pipeline do GitHub Actions.
-RUN mvn -B clean package -DskipTests
+# Reduz o paralelismo HTTP e aumenta retries/backoff para evitar HTTP 429 do Maven Central em runners de CI.
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B clean package -DskipTests \
+      -Daether.connector.basic.threads=2 \
+      -Daether.transport.http.retryHandler.count=5 \
+      -Daether.transport.http.retryHandler.interval=10000 \
+      -Daether.transport.http.retryHandler.serviceUnavailable=429,502,503,504
 
 # ---------------------------------------------------------------------------
 # Etapa 2: imagem final apenas com o JRE e a aplicação empacotada
