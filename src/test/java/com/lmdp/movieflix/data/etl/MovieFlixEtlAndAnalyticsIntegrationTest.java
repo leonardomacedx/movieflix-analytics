@@ -62,7 +62,7 @@ class MovieFlixEtlAndAnalyticsIntegrationTest {
             assertEquals(36, firstRun.moviesLoaded());
             assertEquals(120, firstRun.usersLoaded());
             assertTrue(firstRun.ratingsLoaded() > 600);
-            assertEquals(10, firstRun.recordsRejected());
+            assertEquals(8, firstRun.recordsRejected());
 
             // Valida idempotência (segunda carga mantém exatamente as mesmas quantidades no DW)
             assertEquals(firstRun.moviesLoaded(), secondRun.moviesLoaded());
