@@ -1,0 +1,124 @@
+user_id,full_name,email,age,country,subscription_plan,signup_date
+1,Ana Almeida,ana.almeida1@movieflix.example,22,Reino Unido,Standard,2025-04-06
+2,Lucas Jones,lucas.jones2@movieflix.example,40,brasil,Standard,2024-06-25
+3,Mariana Mendes,mariana.mendes3@movieflix.example,29,PT,Basic,2024-05-15
+4,Pedro Tanaka,pedro.tanaka4@movieflix.example,36,BRAZIL,Premium,2025-09-14
+5,Julia Carvalho,julia.carvalho5@movieflix.example,29,BRAZIL,Basic,2025-01-02
+6,Rafael Oliveira,rafael.oliveira6@movieflix.example,32,Alemanha,Standard,2024-09-26
+7,Camila Lima,camila.lima7@movieflix.example,42,brasil,Standard,2023-12-26
+8,Bruno Miller,bruno.miller8@movieflix.example,41,BR,Standard,2024-06-09
+9,Beatriz Lopez,beatriz.lopez9@movieflix.example,70,United States ,Basic,2025-06-24
+10,Gabriel Dubois,gabriel.dubois10@movieflix.example,19,Canada,Standard,2024-12-31
+11,Emily Azevedo,emily.azevedo11@movieflix.example,29,us,Standard,2024-10-17
+12,James Pereira,james.pereira12@movieflix.example,62,Mexico,Basic,2025-07-14
+13,  Sophia Johnson  ,sophia.johnson13@movieflix.example,26,EUA,Standard,2023-09-19
+14,Liam Martinez,liam.martinez14@movieflix.example,33,portugal,Standard,2023-07-15
+15,Olivia Wilson,olivia.wilson15@movieflix.example,17,Portugal,Premium,2023-01-18
+16,Noah Tremblay,noah.tremblay16@movieflix.example,29,BR,Standard,2025-04-12
+17,Emma Rocha,emma.rocha17@movieflix.example,25,Mexico,Basic,2025-08-17
+18,Ethan Rodrigues,ethan.rodrigues18@movieflix.example,33,UK,Premium,2025-09-12
+19,Mia Brown,mia.brown19@movieflix.example,49,MX,Standard,2023-10-05
+20,Daniel Ferreira,daniel.ferreira20@movieflix.example,62,JP,Standard,2025-09-16
+21,Diogo Schmidt,diogo.schmidt21@movieflix.example,37,Alemanha,Standard,2023-09-08
+22,Ines Ribeiro,ines.ribeiro22@movieflix.example,44,Alemanha,Basic,2024-11-30
+23,Mateo Santos,mateo.santos23@movieflix.example,33,USA,Standard,2023-05-12
+24,Valentina Nascimento,valentina.nascimento24@movieflix.example,31,France,Standard,2025-09-06
+25,Diego Garcia,diego.garcia25@movieflix.example,30,AR,Standard,2024-07-01
+26,  Sofia Gomez  ,sofia.gomez26@movieflix.example,48,United States,Premium,2024-06-16
+27,Oliver Sato,oliver.sato27@movieflix.example,17,AR,Standard,2024-06-23
+28,Charlotte Macedo,charlotte.macedo28@movieflix.example,30,United States ,Standard,2025-04-17
+29,Lukas Souza,lukas.souza29@movieflix.example,33,  Brazil  ,Basic,2023-10-24
+30,Hannah Smith,hannah.smith30@movieflix.example,15,United States ,Standard,2023-06-29
+31,Haruto Davis,haruto.davis31@movieflix.example,40,  Brazil  ,Standard,2024-12-05
+32,Yuki Taylor,yuki.taylor32@movieflix.example,16,CA,Premium,2025-02-16
+33,Chloe Moreau,chloe.moreau33@movieflix.example,16,  Brazil  ,Premium,2024-04-04
+34,Hugo Teixeira,hugo.teixeira34@movieflix.example,48,CA,Standard,2023-04-20
+35,Clara Costa,clara.costa35@movieflix.example,54,AR,Premium,2025-02-11
+36,Arthur Williams,arthur.williams36@movieflix.example,43,EUA,Premium,2025-05-29
+37,Laura Hernandez,laura.hernandez37@movieflix.example,31,portugal,Standard,2024-03-25
+38,Felipe Muller,felipe.muller38@movieflix.example,31,Canadá,Premium,2023-06-24
+39,  Renata Roy  ,renata.roy39@movieflix.example,21,UK,Standard,2025-02-21
+40,Thiago Silva,thiago.silva40@movieflix.example,47,Brazil,Premium,2024-07-21
+41,Ana Almeida,ana.almeida41@movieflix.example,47,DE,Standard,2025-03-05
+42,Lucas Jones,lucas.jones42@movieflix.example,26,United States,Basic,2023-05-12
+43,Mariana Mendes,mariana.mendes43@movieflix.example,20,MX,Standard,2023-03-01
+44,Pedro Tanaka,pedro.tanaka44@movieflix.example,35,Reino Unido,Basic,2025-09-10
+45,Julia Carvalho,julia.carvalho45@movieflix.example,39,BR,Standard,2025-06-18
+46,Rafael Oliveira,rafael.oliveira46@movieflix.example,41,Brazil,Standard,2025-08-07
+47,Camila Lima,camila.lima47@movieflix.example,53,México,Standard,2023-11-07
+48,Bruno Miller,bruno.miller48@movieflix.example,24,França,Premium,2024-03-30
+49,Beatriz Lopez,beatriz.lopez49@movieflix.example,20,us,Standard,2023-08-08
+50,Gabriel Dubois,gabriel.dubois50@movieflix.example,45,EUA,Standard,2025-04-28
+51,Emily Azevedo,emily.azevedo51@movieflix.example,20,UK,Standard,2025-03-12
+52,  James Pereira  ,james.pereira52@movieflix.example,36,Mexico,Standard,2025-04-02
+53,Sophia Johnson,sophia.johnson53@movieflix.example,18,USA,Standard,2025-09-01
+54,Liam Martinez,liam.martinez54@movieflix.example,56,BR,Basic,2023-02-20
+55,Olivia Wilson,olivia.wilson55@movieflix.example,32,United States,Premium,2024-07-19
+56,Noah Tremblay,noah.tremblay56@movieflix.example,47,AR,Standard,2025-05-05
+57,Emma Rocha,emma.rocha57@movieflix.example,21,Brazil,Standard,2024-03-14
+58,Ethan Rodrigues,ethan.rodrigues58@movieflix.example,50,Portugal,Standard,2024-08-04
+59,Mia Brown,mia.brown59@movieflix.example,31,argentina,Premium,2024-03-03
+60,Daniel Ferreira,daniel.ferreira60@movieflix.example,44,Germany,Standard,2024-12-31
+61,Diogo Schmidt,diogo.schmidt61@movieflix.example,18,PT,Basic,2023-07-27
+62,Ines Ribeiro,ines.ribeiro62@movieflix.example,19,us,Standard,2024-07-05
+63,Mateo Santos,mateo.santos63@movieflix.example,32,Alemanha,Standard,2024-11-05
+64,Valentina Nascimento,valentina.nascimento64@movieflix.example,45,United Kingdom,Premium,2023-11-25
+65,  Diego Garcia  ,diego.garcia65@movieflix.example,50,brasil,Basic,2024-02-21
+66,Sofia Gomez,sofia.gomez66@movieflix.example,36,Argentina,Premium,2024-05-09
+67,Oliver Sato,oliver.sato67@movieflix.example,31,Japan,Standard,2025-05-07
+68,Charlotte Macedo,charlotte.macedo68@movieflix.example,65,Brazil,Premium,2024-10-18
+69,Lukas Souza,lukas.souza69@movieflix.example,38,Canadá,Standard,2023-02-01
+70,Hannah Smith,hannah.smith70@movieflix.example,50,BRAZIL,Basic,2025-06-01
+71,Haruto Davis,haruto.davis71@movieflix.example,70,Canada,Premium,2023-02-14
+72,Yuki Taylor,yuki.taylor72@movieflix.example,70,FR,Basic,2024-10-25
+73,Chloe Moreau,chloe.moreau73@movieflix.example,22,Reino Unido,Premium,2024-11-15
+74,Hugo Teixeira,hugo.teixeira74@movieflix.example,34,  Brazil  ,Premium,2023-04-30
+75,Clara Costa,clara.costa75@movieflix.example,21,Portugal,Premium,2025-06-19
+76,Arthur Williams,arthur.williams76@movieflix.example,22,EUA,Standard,2025-05-30
+77,Laura Hernandez,laura.hernandez77@movieflix.example,57,Portugal,Premium,2025-02-27
+78,  Felipe Muller  ,felipe.muller78@movieflix.example,29,BR,Basic,2024-06-28
+79,Renata Roy,renata.roy79@movieflix.example,22,Brazil,Basic,2024-03-20
+80,Thiago Silva,thiago.silva80@movieflix.example,40,  Brazil  ,Standard,2025-04-21
+81,Ana Almeida,ana.almeida81@movieflix.example,34,  Brazil  ,Standard,2025-06-15
+82,Lucas Jones,lucas.jones82@movieflix.example,19,USA,Basic,2025-09-26
+83,Mariana Mendes,mariana.mendes83@movieflix.example,15,Alemanha,Standard,2023-12-25
+84,Pedro Tanaka,pedro.tanaka84@movieflix.example,16,brasil,Premium,2024-06-01
+85,Julia Carvalho,julia.carvalho85@movieflix.example,32,France,Standard,2025-01-29
+86,Rafael Oliveira,rafael.oliveira86@movieflix.example,29,BR,Basic,2024-06-05
+87,Camila Lima,camila.lima87@movieflix.example,17,  Brazil  ,Basic,2025-02-28
+88,Bruno Miller,bruno.miller88@movieflix.example,59,México,Basic,2023-01-16
+89,Beatriz Lopez,beatriz.lopez89@movieflix.example,20,França,Premium,2025-08-23
+90,Gabriel Dubois,gabriel.dubois90@movieflix.example,26,Reino Unido,Standard,2025-05-17
+91,  Emily Azevedo  ,emily.azevedo91@movieflix.example,25,CA,Premium,2023-01-10
+92,James Pereira,james.pereira92@movieflix.example,51,AR,Premium,2024-08-02
+93,Sophia Johnson,sophia.johnson93@movieflix.example,23,United Kingdom,Premium,2025-07-02
+94,Liam Martinez,liam.martinez94@movieflix.example,24,Japan,Standard,2025-05-06
+95,Olivia Wilson,olivia.wilson95@movieflix.example,52,BRAZIL,Standard,2023-07-07
+96,Noah Tremblay,noah.tremblay96@movieflix.example,37,portugal,Basic,2024-08-13
+97,Emma Rocha,emma.rocha97@movieflix.example,43,MX,Basic,2023-12-25
+98,Ethan Rodrigues,ethan.rodrigues98@movieflix.example,35,Japan,Basic,2024-06-18
+99,Mia Brown,mia.brown99@movieflix.example,33,USA,Standard,2024-05-07
+100,Daniel Ferreira,daniel.ferreira100@movieflix.example,37,portugal,Standard,2025-05-09
+101,Diogo Schmidt,diogo.schmidt101@movieflix.example,64,MX,Standard,2023-05-16
+102,Ines Ribeiro,ines.ribeiro102@movieflix.example,27,us,Standard,2023-01-31
+103,Mateo Santos,mateo.santos103@movieflix.example,31,Reino Unido,Basic,2024-01-31
+104,  Valentina Nascimento  ,valentina.nascimento104@movieflix.example,42,FR,Standard,2025-05-22
+105,Diego Garcia,diego.garcia105@movieflix.example,23,us,Basic,2024-05-04
+106,Sofia Gomez,sofia.gomez106@movieflix.example,23,PT,Premium,2023-04-19
+107,Oliver Sato,oliver.sato107@movieflix.example,58,AR,Standard,2023-04-03
+108,Charlotte Macedo,charlotte.macedo108@movieflix.example,31,EUA,Standard,2023-06-04
+109,Lukas Souza,lukas.souza109@movieflix.example,33,brasil,Standard,2023-04-04
+110,Hannah Smith,hannah.smith110@movieflix.example,23,argentina,Standard,2024-05-22
+111,Haruto Davis,haruto.davis111@movieflix.example,40,Japan,Premium,2023-02-26
+112,Yuki Taylor,yuki.taylor112@movieflix.example,40,Reino Unido,Standard,2024-02-15
+113,Chloe Moreau,chloe.moreau113@movieflix.example,63,JP,Basic,2024-01-16
+114,Hugo Teixeira,hugo.teixeira114@movieflix.example,16,brasil,Standard,2024-04-27
+115,Clara Costa,clara.costa115@movieflix.example,15,Argentina,Standard,2025-05-05
+116,Arthur Williams,arthur.williams116@movieflix.example,54,portugal,Standard,2023-08-08
+117,  Laura Hernandez  ,laura.hernandez117@movieflix.example,28,DE,Standard,2025-07-12
+118,Felipe Muller,felipe.muller118@movieflix.example,19,United States,Standard,2023-06-30
+119,Renata Roy,renata.roy119@movieflix.example,21,Japan,Standard,2023-03-18
+120,Thiago Silva,thiago.silva120@movieflix.example,35,us,Standard,2024-09-13
+10,Gabriel Lima,gabriel.lima10@movieflix.example,28,Brazil,Standard,2024-03-10
+901,Invalid Child,child@movieflix.example,5,Brazil,Basic,2025-01-01
+902,Invalid Elder,elder@movieflix.example,150,USA,Premium,2025-01-02

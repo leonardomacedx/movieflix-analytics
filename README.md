@@ -29,7 +29,9 @@ docker compose up --build -d
 
 A aplicação ficará disponível através do Nginx em:
 
-- API: <http://localhost/api/movies>
+- API (OLTP): <http://localhost/api/movies>
+- API Analytics (Data Mart): <http://localhost/api/analytics/summary>
+- Dashboard Analytics (Chart.js): <http://localhost/analytics.html>
 - Swagger UI: <http://localhost/q/swagger-ui>
 - OpenAPI: <http://localhost/q/openapi>
 - Health check: <http://localhost/q/health>
@@ -83,8 +85,9 @@ cp .env.example .env
 | `DB_NAME` | `movieflix` | Nome do banco |
 | `DB_USER` | `movieflix` | Usuário do banco |
 | `DB_PASSWORD` | `movieflix` | Senha do banco |
-| `DB_PORT` | `5432` | Porta do PostgreSQL exposta apenas em `127.0.0.1` |
+| `DB_PORT` | `5433` | Porta do PostgreSQL exposta apenas em `127.0.0.1` (mapeada para `5432` no container) |
 | `NGINX_PORT` | `80` | Porta do Nginx exposta em `127.0.0.1` |
+| `OMDB_API_KEY` | *(opcional)* | Chave gratuita da OMDb API para recoletar `data/lake/movies.csv` |
 
 ## Proxy reverso (Nginx)
 
@@ -196,10 +199,10 @@ Para rodar a aplicação fora do container, suba apenas o PostgreSQL:
 
 ```bash
 docker compose up -d db
-./mvnw quarkus:dev
+DB_PORT=5433 ./mvnw quarkus:dev
 ```
 
-A aplicação usará, por padrão, `localhost:5432` e as credenciais definidas em `application.properties`. Nesse modo, o Quarkus sobe diretamente em <http://localhost:8080>, sem passar pelo Nginx.
+A aplicação se conectará ao PostgreSQL em `localhost:5433` (porta externa padrão do `docker-compose.yml`). Nesse modo, o Quarkus sobe diretamente em <http://localhost:8080>, sem passar pelo Nginx.
 
 O PostgreSQL continua exposto apenas em `127.0.0.1`, então o banco não fica acessível pela rede.
 
@@ -268,19 +271,116 @@ Para um projeto individual, mantenha **Required approvals** em `0`, pois o autor
 
 PRs vindos de forks executam os testes sem acesso aos secrets. Como a publicação só acontece após o merge na `main`, as credenciais do Docker Hub não são expostas durante a validação do PR.
 
+## Arquitetura de Dados (Data Lake, ETL, DW e Data Mart)
+
+Além do fluxo transacional (OLTP) de cadastro de filmes no schema `public`, o projeto implementa o ecossistema analítico completo separado por camadas no mesmo PostgreSQL 17:
+
+```text
+OMDb API (opcional)
+        │
+        ▼
+Data Lake (data/lake/)
+├── movies.csv
+├── users.csv
+└── ratings.csv
+        │
+        ▼  ETL em Java 21 (records + JDBC + transação idempotente)
+Data Warehouse (schema dw - Star Schema)
+├── dw.dim_movies
+├── dw.dim_genres + dw.bridge_movie_genres
+├── dw.dim_users
+├── dw.fact_ratings
+└── dw.etl_runs
+        │
+        ▼  VIEWs analíticas (Flyway V3)
+Data Mart (schema dm)
+├── dm.vw_top_10_movies_by_genre
+├── dm.vw_avg_rating_by_age_group
+├── dm.vw_ratings_by_country
+├── dm.vw_movie_popularity
+└── dm.vw_genre_performance
+        │
+        ├──▶ Consultas SQL (data/sql/analytical_queries.sql)
+        └──▶ API /api/analytics/* + Dashboard (/analytics.html)
+```
+
+### 1. Data Lake (`data/lake/`)
+
+Os arquivos CSV brutos já vêm versionados no repositório para permitir execução offline e testes automatizados no CI, contendo sujeiras realistas (espaços extras, `"N/A"` no padrão OMDb, variações de país como `"BR"`/`"brasil"`, duplicatas e linhas inválidas) para demonstrar tratamento de dados no ETL:
+
+- [`data/lake/movies.csv`](data/lake/movies.csv)
+- [`data/lake/users.csv`](data/lake/users.csv)
+- [`data/lake/ratings.csv`](data/lake/ratings.csv)
+
+Caso queira recoletar `data/lake/movies.csv` diretamente da **OMDb API**, configure uma chave gratuita em `OMDB_API_KEY` e execute o coletor:
+
+```bash
+./mvnw -q package -DskipTests
+OMDB_API_KEY=sua_chave_aqui java -cp "target/quarkus-app/app/*:target/quarkus-app/lib/main/*:target/quarkus-app/lib/boot/*" \
+  com.lmdp.movieflix.data.extract.OmdbDataLakeCollector
+```
+
+### 2. Executar o ETL (Data Lake → Data Warehouse)
+
+Com o Docker Compose em execução (`docker compose up --build -d`), rode o serviço de ETL sob demanda:
+
+```bash
+docker compose --profile etl run --rm etl
+```
+
+O ETL em Java 21 (`MovieFlixEtlMain`) lê os CSVs com parser RFC 4180, limpa e normaliza os registros, descarta dados inválidos/duplicados, carrega as tabelas do schema `dw` via JDBC em lote com `UPSERT` (idempotente) e registra a execução em `dw.etl_runs`.
+
+### 3. Consultas Analíticas via SQL (Data Mart)
+
+Para executar todas as perguntas de negócio diretamente contra o Data Mart no PostgreSQL:
+
+```bash
+docker compose exec -T db psql -U movieflix -d movieflix -f - < data/sql/analytical_queries.sql
+```
+
+### 4. Endpoints REST de Analytics e Dashboard
+
+Com o ETL carregado, os insights do Data Mart também ficam disponíveis via HTTP atrás do Nginx:
+
+- Dashboard visual (Chart.js): <http://localhost/analytics.html>
+- `GET /api/analytics/summary` — KPIs consolidados do DW/DM
+- `GET /api/analytics/popular-movies?limit=5` — Top 5 filmes mais populares
+- `GET /api/analytics/genres` — Avaliação média por gênero
+- `GET /api/analytics/countries` — Número de avaliações e usuários ativos por país
+- `GET /api/analytics/age-groups` — Nota média por faixa etária
+- `GET /api/analytics/top-movies-by-genre?genre=Drama` — Top 10 filmes mais bem avaliados por gênero
+
 ## Banco de dados
 
-As migrations ficam em `src/main/resources/db/migration`. A migration inicial cria a tabela `movies`, incluindo a constraint que garante notas entre 0 e 10.
+As migrations ficam em `src/main/resources/db/migration`:
 
-O schema é criado pelo Flyway na inicialização; o Hibernate apenas valida o mapeamento das entidades.
+- `V1__create_movies_table.sql`: tabela transacional `public.movies` (OLTP).
+- `V2__create_dw_schema.sql`: schema `dw` com dimensões, tabela ponte de gêneros, tabela fato `fact_ratings` e auditoria `etl_runs`.
+- `V3__create_dm_views.sql`: schema `dm` com as 5 VIEWs do Data Mart.
+
+O schema é criado pelo Flyway na inicialização; o Hibernate apenas valida o mapeamento das entidades transacionais.
 
 ## Estrutura
 
 ```text
+data/
+├── lake/            Arquivos CSV brutos do Data Lake (movies, users, ratings)
+└── sql/             Consultas analíticas SQL prontas sobre o Data Mart
+
 src/main/java/com/lmdp/movieflix/
-├── domain/          Entidade Movie
+├── domain/          Entidade Movie (OLTP)
 ├── repository/      MovieRepository com Panache
-├── service/         Regras de negócio e transações
-├── resource/        Endpoints REST e DTOs
-└── exception/       Tratamento padronizado de erros
+├── service/         Regras de negócio e transações (OLTP)
+├── resource/        Endpoints REST e DTOs de filmes
+├── exception/       Tratamento padronizado de erros
+├── analytics/       Endpoints REST (/api/analytics/*) e repositório JDBC do Data Mart
+└── data/
+    ├── extract/     Coletor OMDb API (HttpClient + Jackson)
+    ├── model/       Records imutáveis do ETL
+    └── etl/         Parser CSV, transformações, carga JDBC e CLI do ETL
+
+src/main/resources/
+├── db/migration/    Migrations Flyway (V1 OLTP, V2 DW, V3 Data Mart)
+└── META-INF/resources/
+    └── analytics.html  Dashboard interativo (HTML + Chart.js)
 ```

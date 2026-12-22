@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MovieFlix Analytics – Dashboard Data Mart</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161a23;
+      --surface-alt: #1d2230;
+      --border: #2a3142;
+      --text: #eef1f7;
+      --muted: #9aa4b8;
+      --accent: #e50914;
+      --accent-soft: rgba(229, 9, 20, 0.16);
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(180deg, #171219 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a,
+    .nav-links button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .nav-links a:hover,
+    .nav-links button:hover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 3rem;
+    }
+
+    .alert {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .alert code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+      color: #fff;
+    }
+
+    .kpi-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 0.2rem;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    select {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-alt);
+    }
+
+    .rank-pill {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #ff6b72;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .rating-badge {
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      header, main {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">MOVIEFLIX</span>
+        <div>
+          <h1>Analytics Dashboard</h1>
+          <p>Data Lake (CSV) &rarr; ETL Java 21 &rarr; Data Warehouse (<code>dw</code>) &rarr; Data Mart (<code>dm</code>)</p>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="/q/swagger-ui" target="_blank" rel="noopener">Swagger UI</a>
+        <a href="/api/movies" target="_blank" rel="noopener">API Filmes (OLTP)</a>
+        <a href="/api/analytics/summary" target="_blank" rel="noopener">JSON Summary</a>
+        <button id="refreshBtn" type="button">Atualizar dados</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="emptyBanner" class="alert">
+      <strong>Data Warehouse ainda sem dados carregados.</strong>
+      Execute o ETL para popular os schemas <code>dw</code> e <code>dm</code> a partir de <code>data/lake/</code>:
+      <code>docker compose --profile etl run --rm etl</code>
+      e clique em <strong>Atualizar dados</strong>.
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Filmes no DW</div>
+        <div id="kpiMovies" class="kpi-value">–</div>
+        <div class="kpi-sub">dw.dim_movies</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Usuários no DW</div>
+        <div id="kpiUsers" class="kpi-value">–</div>
+        <div class="kpi-sub">dw.dim_users</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avaliações</div>
+        <div id="kpiRatings" class="kpi-value">–</div>
+        <div class="kpi-sub">dw.fact_ratings</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Nota Média Geral</div>
+        <div id="kpiAvg" class="kpi-value">–</div>
+        <div class="kpi-sub">escala 0 a 10</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">País que Mais Assiste</div>
+        <div id="kpiCountry" class="kpi-value">–</div>
+        <div class="kpi-sub">dm.vw_ratings_by_country</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Melhor Gênero</div>
+        <div id="kpiGenre" class="kpi-value">–</div>
+        <div class="kpi-sub">dm.vw_genre_performance</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Top 5 Filmes Mais Populares</h2>
+            <p class="card-subtitle">Total de avaliações por filme (dm.vw_movie_popularity)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="popularChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Avaliação Média por Gênero</h2>
+            <p class="card-subtitle">Qual gênero tem a melhor nota média (dm.vw_genre_performance)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="genreChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Avaliações por País</h2>
+            <p class="card-subtitle">Qual país assiste mais filmes (dm.vw_ratings_by_country)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="countryChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Nota Média por Faixa Etária</h2>
+            <p class="card-subtitle">Comportamento de avaliação por idade (dm.vw_avg_rating_by_age_group)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="ageChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Top 10 Filmes Mais Bem Avaliados por Gênero</h2>
+          <p class="card-subtitle">Consulta interativa sobre dm.vw_top_10_movies_by_genre</p>
+        </div>
+        <div>
+          <label for="genreSelect" class="card-subtitle" style="margin-right: 0.5rem;">Gênero:</label>
+          <select id="genreSelect"></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Gênero</th>
+              <th>Filme</th>
+              <th>Ano</th>
+              <th>Nota Média</th>
+              <th>Avaliações</th>
+              <th>IMDb</th>
+            </tr>
+          </thead>
+          <tbody id="topGenreBody">
+            <tr><td colspan="7" style="color: var(--muted);">Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MovieFlix Analytics &bull; Java 21 + Quarkus + PostgreSQL 17 + Nginx + Chart.js
+  </footer>
+
+  <script>
+    const charts = {};
+
+    const commonChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#eef1f7" } }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#9aa4b8" },
+          grid: { color: "rgba(255,255,255,0.06)" }
+        },
+        y: {
+          ticks: { color: "#9aa4b8" },
+          grid: { color: "rgba(255,255,255,0.06)" }
+        }
+      }
+    };
+
+    function renderChart(id, config) {
+      if (typeof Chart === "undefined") {
+        return;
+      }
+      if (charts[id]) {
+        charts[id].destroy();
+      }
+      const ctx = document.getElementById(id).getContext("2d");
+      charts[id] = new Chart(ctx, config);
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Erro HTTP ${res.status} em ${url}`);
+      }
+      return res.json();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    async function loadTopByGenre(genre) {
+      const url = genre
+        ? `/api/analytics/top-movies-by-genre?genre=${encodeURIComponent(genre)}`
+        : "/api/analytics/top-movies-by-genre";
+      const rows = await fetchJson(url);
+      const tbody = document.getElementById("topGenreBody");
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color: var(--muted);">Nenhum dado disponível.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(row => `
+        <tr>
+          <td><span class="rank-pill">${row.rankInGenre}</span></td>
+          <td>${escapeHtml(row.genre)}</td>
+          <td><strong>${escapeHtml(row.title)}</strong></td>
+          <td>${row.releaseYear ?? "–"}</td>
+          <td class="rating-badge">${Number(row.avgRating).toFixed(2)}</td>
+          <td>${row.totalRatings}</td>
+          <td>${row.imdbRating != null ? Number(row.imdbRating).toFixed(1) : "–"}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadDashboard() {
+      try {
+        const [summary, popular, genres, countries, ageGroups] = await Promise.all([
+          fetchJson("/api/analytics/summary"),
+          fetchJson("/api/analytics/popular-movies?limit=5"),
+          fetchJson("/api/analytics/genres"),
+          fetchJson("/api/analytics/countries"),
+          fetchJson("/api/analytics/age-groups")
+        ]);
+
+        const isEmpty = summary.totalRatings === 0;
+        document.getElementById("emptyBanner").style.display = isEmpty ? "block" : "none";
+
+        document.getElementById("kpiMovies").textContent = summary.totalMovies;
+        document.getElementById("kpiUsers").textContent = summary.totalUsers;
+        document.getElementById("kpiRatings").textContent = summary.totalRatings;
+        document.getElementById("kpiAvg").textContent = summary.overallAvgRating != null
+          ? Number(summary.overallAvgRating).toFixed(2)
+          : "–";
+        document.getElementById("kpiCountry").textContent = summary.topCountry || "–";
+        document.getElementById("kpiGenre").textContent = summary.bestGenre || "–";
+
+        renderChart("popularChart", {
+          type: "bar",
+          data: {
+            labels: popular.map(m => m.title),
+            datasets: [{
+              label: "Avaliações",
+              data: popular.map(m => m.totalRatings),
+              backgroundColor: "#e50914",
+              borderRadius: 6
+            }]
+          },
+          options: {
+            ...commonChartOptions,
+            indexAxis: "y",
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        renderChart("genreChart", {
+          type: "bar",
+          data: {
+            labels: genres.map(g => g.genre),
+            datasets: [{
+              label: "Nota Média",
+              data: genres.map(g => g.avgRating),
+              backgroundColor: "#3b82f6",
+              borderRadius: 6
+            }]
+          },
+          options: {
+            ...commonChartOptions,
+            plugins: { legend: { display: false } },
+            scales: {
+              ...commonChartOptions.scales,
+              y: { ...commonChartOptions.scales.y, min: 0, max: 10 }
+            }
+          }
+        });
+
+        renderChart("countryChart", {
+          type: "bar",
+          data: {
+            labels: countries.map(c => c.country),
+            datasets: [{
+              label: "Avaliações",
+              data: countries.map(c => c.totalRatings),
+              backgroundColor: "#10b981",
+              borderRadius: 6
+            }]
+          },
+          options: {
+            ...commonChartOptions,
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        renderChart("ageChart", {
+          type: "line",
+          data: {
+            labels: ageGroups.map(a => a.ageGroup),
+            datasets: [{
+              label: "Nota Média",
+              data: ageGroups.map(a => a.avgRating),
+              borderColor: "#f59e0b",
+              backgroundColor: "rgba(245, 158, 11, 0.2)",
+              tension: 0.3,
+              fill: true,
+              pointRadius: 5,
+              pointBackgroundColor: "#f59e0b"
+            }]
+          },
+          options: {
+            ...commonChartOptions,
+            scales: {
+              ...commonChartOptions.scales,
+              y: { ...commonChartOptions.scales.y, min: 0, max: 10 }
+            }
+          }
+        });
+
+        const select = document.getElementById("genreSelect");
+        const previousSelection = select.value;
+        select.innerHTML = summary.availableGenres
+          .map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`)
+          .join("");
+        if (summary.availableGenres.length > 0) {
+          select.value = summary.availableGenres.includes(previousSelection)
+            ? previousSelection
+            : summary.availableGenres[0];
+          await loadTopByGenre(select.value);
+        } else {
+          await loadTopByGenre("");
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById("genreSelect").addEventListener("change", e => {
+      loadTopByGenre(e.target.value);
+    });
+    document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
+    loadDashboard();
+  </script>
+</body>
+</html>
